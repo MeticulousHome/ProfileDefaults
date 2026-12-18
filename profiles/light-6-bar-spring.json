@@ -3,7 +3,7 @@
   "id": "a1e04b10-6c21-4d8a-9101-000000000003",
   "author": "Meticulous",
   "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-  "temperature": 93.5,
+  "temperature": 76,
   "final_weight": 44,
   "display": {
     "accentColor": "#D49A4A",
@@ -14,14 +14,14 @@
   "variables": [],
   "stages": [
     {
-      "name": "Pre-infusion",
-      "key": "preinfusion_1",
+      "name": "Fill",
+      "key": "fill_1",
       "type": "pressure",
       "dynamics": {
         "points": [
           [
             0,
-            2.0
+            2
           ]
         ],
         "over": "time",
@@ -29,8 +29,20 @@
       },
       "exit_triggers": [
         {
+          "type": "pressure",
+          "value": 1.7,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
+          "type": "weight",
+          "value": 1,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
           "type": "time",
-          "value": 7.0,
+          "value": 12,
           "relative": true,
           "comparison": ">="
         }
@@ -38,30 +50,69 @@
       "limits": [
         {
           "type": "flow",
-          "value": 6.0
+          "value": 8
         }
       ]
     },
     {
-      "name": "Spring Stroke",
-      "key": "spring_2",
+      "name": "Pre-infusion",
+      "key": "preinfusion_2",
       "type": "pressure",
       "dynamics": {
         "points": [
           [
             0,
-            6.0
+            2
+          ]
+        ],
+        "over": "time",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "weight",
+          "value": 1,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
+          "type": "time",
+          "value": 12,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "Spring Stroke",
+      "key": "spring_3",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            2
           ],
           [
-            12,
-            5.0
+            1.5,
+            6
           ],
           [
-            26,
+            13.5,
+            5
+          ],
+          [
+            27.5,
             3.6
           ],
           [
-            38,
+            39.5,
             2.5
           ]
         ],
@@ -79,7 +130,7 @@
       "limits": [
         {
           "type": "flow",
-          "value": 6.5
+          "value": 9
         }
       ]
     }

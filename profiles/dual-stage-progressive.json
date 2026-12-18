@@ -3,7 +3,7 @@
   "id": "a1e04b10-6c21-4d8a-9101-000000000006",
   "author": "Meticulous",
   "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-  "temperature": 93.0,
+  "temperature": 76,
   "final_weight": 42,
   "display": {
     "accentColor": "#F0380F",
@@ -14,8 +14,8 @@
   "variables": [],
   "stages": [
     {
-      "name": "Pre-infusion",
-      "key": "preinfusion_1",
+      "name": "Fill",
+      "key": "fill_1",
       "type": "pressure",
       "dynamics": {
         "points": [
@@ -29,8 +29,20 @@
       },
       "exit_triggers": [
         {
+          "type": "pressure",
+          "value": 2.1,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
+          "type": "weight",
+          "value": 1,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
           "type": "time",
-          "value": 5.5,
+          "value": 12,
           "relative": true,
           "comparison": ">="
         }
@@ -38,30 +50,69 @@
       "limits": [
         {
           "type": "flow",
-          "value": 6.0
+          "value": 8
         }
       ]
     },
     {
-      "name": "Spring Stroke",
-      "key": "spring_2",
+      "name": "Pre-infusion",
+      "key": "preinfusion_2",
       "type": "pressure",
       "dynamics": {
         "points": [
           [
             0,
+            2.5
+          ]
+        ],
+        "over": "time",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "weight",
+          "value": 1,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
+          "type": "time",
+          "value": 10,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "name": "Spring Stroke",
+      "key": "spring_3",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            2.5
+          ],
+          [
+            1.5,
             9.5
           ],
           [
-            7,
+            8.5,
             6.2
           ],
           [
-            20,
+            21.5,
             5.4
           ],
           [
-            34,
+            35.5,
             4.4
           ]
         ],
@@ -79,7 +130,7 @@
       "limits": [
         {
           "type": "flow",
-          "value": 6.5
+          "value": 9
         }
       ]
     }
