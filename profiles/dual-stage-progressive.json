@@ -7,8 +7,8 @@
   "final_weight": 42,
   "display": {
     "accentColor": "#F0380F",
-    "shortDescription": "Spring lever · 9→6→2.8 bar two-rate taper · sweet & clean",
-    "description": "Two-stage progressive spring curve. Holds higher pressure early for strong extraction, then relaxes into a softer low-pressure finish for a clean, sweet cup.",
+    "shortDescription": "Spring lever · 9.5→6.2→4.4 bar two-rate taper · sweet & clean",
+    "description": "Two-stage progressive spring curve. Starts at 9.5 bar for strong extraction, drops quickly to 6.2 bar, then eases slowly to 4.4 bar for a clean, sweet cup.",
     "image": "/api/v1/profile/image/c82afc65fad92394db5f99a70597a954.png"
   },
   "variables": [],

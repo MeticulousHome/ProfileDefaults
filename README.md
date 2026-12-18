@@ -52,7 +52,7 @@ The order of `templates` is the order the user sees, within each bucket. Simple 
 | `seed` | `true` asks for the template to also be placed in the profile list of a new machine. Carried in the manifest for the machine to act on; `false` everywhere today. |
 | `min_backend` | Optional. Lowest backend version that may show the template, as dotted numbers (`"0.2"`). Older machines skip the entry. Leave it out, or `null`, for no requirement. Anything else fails, an empty string included: the backend would hide the entry on every machine. |
 | `min_firmware` | Optional. Same, for the ESP32 firmware version (`"1.4.2"`). |
-| `waive` | Optional. Rules this entry is excused from. Only `short-description-length` can be waived, and only Simple uses it, because its text is older than the rule. Do not use it for a new template. |
+| `waive` | Optional. Rules this entry is excused from. Only `short-description-length` can be waived. No template uses it today; do not use it for a new template. |
 
 Top level:
 

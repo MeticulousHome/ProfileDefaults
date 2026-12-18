@@ -15,10 +15,7 @@
         "beta",
         "nightly"
       ],
-      "seed": false,
-      "waive": [
-        "short-description-length"
-      ]
+      "seed": false
     },
     {
       "file": "profiles/ristretto.json",
