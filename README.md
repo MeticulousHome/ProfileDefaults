@@ -97,8 +97,9 @@ Add the channel to the entry's `channels`. The usual path is `nightly`, then `be
 `stable`. Before `stable`, check whether the template needs a backend or firmware that not every
 machine has, and set `min_backend` or `min_firmware` if so.
 
-`temperature` is the channel of the builds with the new temperature control. It is not a step on
-that path: it gets what `beta` gets, so add it and remove it together with `beta`.
+`temperature` is the channel of the builds with the new temperature control. It is a channel of
+its own: not a step on that path, and it does not follow `beta`. A template is on it only while
+its entry lists it.
 
 ### Retire a template
 
