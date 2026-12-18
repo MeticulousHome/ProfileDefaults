@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "channel": "nightly",
-  "version": 1797608278,
-  "generated_at": "2026-12-18T15:37:58Z",
-  "source_commit": "6eb7abce8d4416aa1ca16567aa9480a94624da9d",
+  "version": 1797631182,
+  "generated_at": "2026-12-18T21:59:42Z",
+  "source_commit": "792721ea9ef6300ce6d14e353c7303f30ff68212",
   "default": [
     {
       "profile": {
