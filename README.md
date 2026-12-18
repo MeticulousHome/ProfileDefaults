@@ -28,13 +28,13 @@ File names are lowercase letters, digits and dashes.
 ```json
 {
   "schema": 1,
-  "channels": ["stable", "beta", "nightly"],
+  "channels": ["stable", "beta", "nightly", "temperature"],
   "allow_empty": [],
   "templates": [
     {
       "file": "profiles/simple.json",
       "bucket": "default",
-      "channels": ["stable", "beta", "nightly"],
+      "channels": ["stable", "beta", "nightly", "temperature"],
       "seed": false
     }
   ]
@@ -57,7 +57,10 @@ The order of `templates` is the order the user sees, within each bucket. Simple 
 Top level:
 
 - `channels`: the channels a manifest is published for. A machine on any other channel uses
-  `stable`. Adding a channel here also needs the machine to know about it.
+  `stable`. A new channel needs two things outside this repository. Before the merge, the mirror
+  has to accept the name: it refuses an index that lists a channel it does not know, and then
+  no channel gets the publish. Before a machine can read it, the backend and the app have to know
+  the name: until they do, they use `stable` for it.
 - `allow_empty`: channels that are allowed to have no templates at all. Normally empty; see
   [Retire a template](#retire-a-template).
 
@@ -93,6 +96,9 @@ copy.
 Add the channel to the entry's `channels`. The usual path is `nightly`, then `beta`, then
 `stable`. Before `stable`, check whether the template needs a backend or firmware that not every
 machine has, and set `min_backend` or `min_firmware` if so.
+
+`temperature` is the channel of the builds with the new temperature control. It is not a step on
+that path: it gets what `beta` gets, so add it and remove it together with `beta`.
 
 ### Retire a template
 
@@ -172,7 +178,7 @@ dist/v1/images/<md5>.png
   "version": 1797554313,
   "generated_at": "2026-12-18T00:38:33Z",
   "source_commit": "<40 hex>",
-  "channels": ["stable", "beta", "nightly"],
+  "channels": ["stable", "beta", "nightly", "temperature"],
   "images": [{"name": "<md5>.png", "md5": "<md5>", "bytes": 129926}]
 }
 ```
