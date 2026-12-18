@@ -45,9 +45,13 @@ IMAGE_FILE_NAME = re.compile(r"[a-z0-9][a-z0-9-]*\.png")
 # The path the machine serves artwork at. Profiles keep it as is.
 IMAGE_REFERENCE = re.compile(r"/api/v1/profile/image/([0-9a-f]{32})\.png")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-# The backend compares minimum versions number by number; anything else hides
-# the entry on every machine.
+# The backend compares minimum versions number by number; anything else,
+# an empty string included, hides the entry on every machine.
 VERSION_STRING = re.compile(r"[0-9]+(\.[0-9]+)*")
+# Clients build file names from a template id, so only this exact form is ever
+# published. The profile schema asks for `format: uuid`, which not every
+# validator asserts.
+TEMPLATE_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 # The mirror that copies the published tree into the bucket rejects anything
 # beyond these, and they are tighter than what the backend accepts (2 MiB per
 # manifest, 4 MiB per image, 256 images).
@@ -197,14 +201,15 @@ def load_catalog(root: Path, report: Report) -> Catalog | None:
     templates: list[Template] = []
     listed: set[str] = set()
     for position, entry in enumerate(entries):
+        file = entry.get("file") if isinstance(entry, dict) else None
+        if isinstance(file, str):
+            if file in listed:
+                report.error(file, "listed twice in catalog.json")
+                continue
+            listed.add(file)
         template = _load_entry(root, entry, f"{CATALOG_FILE} templates[{position}]", channels, report)
-        if template is None:
-            continue
-        if template.file in listed:
-            report.error(template.file, "listed twice in catalog.json")
-            continue
-        listed.add(template.file)
-        templates.append(template)
+        if template is not None:
+            templates.append(template)
 
     profiles_dir = root / "profiles"
     if profiles_dir.is_dir():
@@ -339,6 +344,7 @@ def validate(catalog: Catalog, report: Report, schema: dict | None = None, base_
             continue
         if schema is not None:
             _check_schema(template, schema, report)
+        _check_id(template, report)
         _check_publishable(template, catalog, report)
         md5 = image_md5(template.profile)
         if md5:
@@ -355,6 +361,16 @@ def validate(catalog: Catalog, report: Report, schema: dict | None = None, base_
         _check_ids_unchanged(catalog, base_ref, report)
     if not report.errors:
         _check_published_sizes(catalog, report)
+
+
+def _check_id(template: Template, report: Report) -> None:
+    """Every template, parked ones included."""
+    identifier = template.profile.get("id")
+    if not isinstance(identifier, str) or not TEMPLATE_ID.fullmatch(identifier):
+        report.error(
+            template.file,
+            f"id must be a UUID in lowercase, like 123e4567-e89b-42d3-a456-426614174000, found {identifier!r}",
+        )
 
 
 def _check_schema(template: Template, schema: dict, report: Report) -> None:

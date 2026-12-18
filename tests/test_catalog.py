@@ -116,6 +116,32 @@ def test_profile_schema_is_enforced_with_formats(repo: Repo) -> None:
     assert "profile schema: temperature" in errors
 
 
+@pytest.mark.parametrize(
+    "identifier",
+    [
+        "../../x",
+        "",
+        None,
+        17,
+        "11111111-1111-4111-8111-11111111111",
+        "11111111-1111-4111-8111-1111111111111",
+        "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA",
+        "{11111111-1111-4111-8111-111111111111}",
+        "urn:uuid:11111111-1111-4111-8111-111111111111",
+        "11111111111141118111111111111111",
+        "11111111-1111-4111-8111-111111111111\n",
+        "11111111-1111-4111-8111-111111111111/../x",
+    ],
+)
+@pytest.mark.parametrize("slug", ["one", "parked"])
+def test_id_must_be_a_lowercase_uuid(repo: Repo, slug: str, identifier: object) -> None:
+    content = repo.read_profile(slug)
+    content["id"] = identifier
+    repo.write_profile(slug, content)
+    # No schema given: the rule does not lean on the schema's `format: uuid`.
+    assert f"profiles/{slug}.json: id must be a UUID in lowercase" in messages(repo.check().errors)
+
+
 def test_short_description_is_required_in_a_channel(repo: Repo) -> None:
     for slug in ("one", "parked"):
         content = repo.read_profile(slug)
@@ -211,6 +237,15 @@ def test_minimum_versions_are_dotted_numbers(repo: Repo) -> None:
     assert 'profiles/two.json: "min_firmware" must be dotted numbers' in errors
 
 
+@pytest.mark.parametrize("key", ["min_backend", "min_firmware"])
+@pytest.mark.parametrize("value", ["", " ", ".", "1.", ".1", "1..2", 2, 0.2, [], False])
+def test_minimum_version_is_null_or_a_dotted_version(repo: Repo, key: str, value: object) -> None:
+    repo.entry("parked")[key] = None
+    assert repo.check().errors == []
+    repo.entry("parked")[key] = value
+    assert messages(repo.check().errors) == f'profiles/parked.json: "{key}" must be dotted numbers such as "1.4.2", or null'
+
+
 def test_size_limits_of_the_mirror(repo: Repo) -> None:
     at_the_limit = tool.PNG_SIGNATURE + b"0" * (1_500_000 - len(tool.PNG_SIGNATURE))
     (repo.root / "images" / "big.png").write_bytes(at_the_limit)
@@ -258,6 +293,11 @@ def test_simple_is_first_wherever_it_is_listed(repo: Repo) -> None:
     repo.write_profile("simple", renamed)
     repo.catalog["templates"].append(repo.catalog["templates"].pop(0))
     assert "Simple must be the first template" in messages(repo.check().errors)
+
+
+def test_a_file_listed_twice_is_an_error(repo: Repo) -> None:
+    repo.catalog["templates"].append(dict(repo.entry("one")))
+    assert messages(repo.check().errors) == "profiles/one.json: listed twice in catalog.json"
 
 
 def test_duplicate_json_keys_are_rejected(repo: Repo) -> None:

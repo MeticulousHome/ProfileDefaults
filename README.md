@@ -50,7 +50,7 @@ The order of `templates` is the order the user sees, within each bucket. Simple 
 | `bucket` | `default` or `community`: the list of the `+` screen the template appears in. |
 | `channels` | The release channels that get the template. An empty list parks it: the file stays in the repository and is published nowhere. |
 | `seed` | `true` asks for the template to also be placed in the profile list of a new machine. Carried in the manifest for the machine to act on; `false` everywhere today. |
-| `min_backend` | Optional. Lowest backend version that may show the template, as dotted numbers (`"0.2"`). Older machines skip the entry. Leave it out, or `null`, for no requirement. |
+| `min_backend` | Optional. Lowest backend version that may show the template, as dotted numbers (`"0.2"`). Older machines skip the entry. Leave it out, or `null`, for no requirement. Anything else fails, an empty string included: the backend would hide the entry on every machine. |
 | `min_firmware` | Optional. Same, for the ESP32 firmware version (`"1.4.2"`). |
 | `waive` | Optional. Rules this entry is excused from. Only `short-description-length` can be waived, and only Simple uses it, because its text is older than the rule. Do not use it for a new template. |
 
@@ -65,7 +65,7 @@ Top level:
 
 ### Add a template
 
-1. Save the profile as `profiles/<name>.json`. Give it a new `id` (a UUID) and a `name` that no
+1. Save the profile as `profiles/<name>.json`. Give it a new `id` (a UUID, in lowercase) and a `name` that no
    other template on the same channels has. Fill `display.shortDescription` (72 characters at
    most) and `display.description`.
 2. Put the artwork in `images/<name>.png` and set `display.image` to
@@ -125,6 +125,9 @@ The backend keeps a built-in Simple as last resort for that case.
 Every pull request runs `python tools/catalog.py validate`, which fails on any of these:
 
 - A profile that does not pass the espresso profile schema.
+- A template `id` that is not a UUID in its usual lowercase form
+  (`123e4567-e89b-42d3-a456-426614174000`). Clients build file names from the `id`, so nothing
+  else is ever published.
 - A template on a channel without `display.shortDescription`, or with one longer than 72
   characters.
 - A stage that carries a limit of its own type (a pressure stage with a pressure limit, a flow
@@ -137,15 +140,16 @@ Every pull request runs `python tools/catalog.py validate`, which fails on any o
 - A channel that has Simple anywhere but first in `default`.
 - A template whose `id` differs from the same file on `main`.
 - A file in `profiles/` that the catalog does not list, an unknown key or channel in the catalog,
-  `min_backend` or `min_firmware` that is not dotted numbers.
+  `min_backend` or `min_firmware` that is neither `null` nor dotted numbers (an empty string
+  fails).
 - A channel with no templates that is not in `allow_empty`.
 - A published JSON file above 1,500,000 bytes, or more than 200 images in the published tree.
 
 The size limits are the ones of the mirror that copies the published tree into the bucket, so a
 file that is too large fails on the pull request and not after the merge.
 
-Parked templates must pass the schema; the other rules are reported for them as warnings, so it
-is visible what a parked template still needs before it can go on a channel.
+Parked templates must pass the schema and the `id` rule. The other rules are reported for them
+as warnings, so it is visible what a parked template still needs before it can go on a channel.
 
 CI then builds the published tree and uploads it as the `catalog` artifact of the run, so a
 reviewer can read exactly what the merge would publish.
