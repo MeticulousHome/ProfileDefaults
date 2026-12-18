@@ -1,0 +1,88 @@
+{
+  "name": "Neapolitan Café Lever",
+  "id": "a1e04b10-6c21-4d8a-9101-000000000004",
+  "author": "Meticulous",
+  "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
+  "temperature": 91.0,
+  "final_weight": 34,
+  "display": {
+    "accentColor": "#5C3018",
+    "shortDescription": "Spring lever · 9.8→2.8 bar steep taper · thick, creamy crema",
+    "description": "Traditional Italian café spring curve. Brief 1.8 bar pre-infusion into a strong 9.8 bar peak that tapers steeply to 2.8 bar for velvety texture and classic dark-roast sweetness.",
+    "image": "/api/v1/profile/image/7fba00a87c6260b0841fccc72cc64111.png"
+  },
+  "variables": [],
+  "stages": [
+    {
+      "name": "Pre-infusion",
+      "key": "preinfusion_1",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            1.8
+          ]
+        ],
+        "over": "time",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 5.0,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "name": "Spring Stroke",
+      "key": "spring_2",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            9.8
+          ],
+          [
+            8,
+            7.6
+          ],
+          [
+            18,
+            4.8
+          ],
+          [
+            30,
+            2.8
+          ]
+        ],
+        "over": "piston_position",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 60,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.5
+        }
+      ]
+    }
+  ],
+  "previous_authors": []
+}

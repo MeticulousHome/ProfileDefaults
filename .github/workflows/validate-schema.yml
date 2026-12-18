@@ -1,28 +1,111 @@
-name: Validate JSON Files
+name: Catalog
 
-on: 
-  push:
+# Every pull request: validate the catalog and build the published tree.
+# Push to main that touches the catalog: build again and publish it on the
+# `published` branch. README.md explains the catalog and the published tree.
+
+on:
   pull_request:
+  push:
+    branches: [main]
+    paths:
+      - catalog.json
+      - profiles/**
+      - images/**
+      - tools/**
+      - .github/workflows/validate-schema.yml
+
+permissions:
+  contents: read
 
 jobs:
-  validate_json:
+  validate:
+    name: Validate and build
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install check-jsonschema
+        run: python -m pip install -r requirements.txt
 
-      - name: Validate JSON files
+      - name: Test the catalog tool
+        run: python -m pytest -q -p no:cacheprovider tests
+
+      - name: Validate the catalog
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          SCHEMA_URL="https://raw.githubusercontent.com/MeticulousHome/espresso-profile-schema/main/schema.json"
-          find . -name '*.json' -exec bash -c 'echo "Validating $1" && check-jsonschema --schemafile "$0" "$1"' "$SCHEMA_URL" {} \;
+          if [ -n "$BASE_REF" ]; then
+            git fetch --quiet --no-tags --depth=1 origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+            python tools/catalog.py validate --base-ref "origin/$BASE_REF"
+          else
+            python tools/catalog.py validate
+          fi
+
+      - name: Build the published tree
+        run: python tools/catalog.py build --out dist --require-clean
+
+      - name: Upload the published tree
+        uses: actions/upload-artifact@v7
+        with:
+          name: catalog
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: catalog-publish
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Build the published tree
+        run: python tools/catalog.py build --out "$RUNNER_TEMP/catalog" --require-clean
+
+      - name: Replace the published branch
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python tools/catalog.py publish --out "$RUNNER_TEMP/catalog" --push
+
+      # The mirror copies the published branch into the public bucket. Runs
+      # even when the branch was already up to date, so re-running this job
+      # repeats a sync that failed.
+      - name: Ask the mirror to sync
+        if: ${{ vars.CATALOG_SYNC_URL != '' }}
+        env:
+          CATALOG_SYNC_URL: ${{ vars.CATALOG_SYNC_URL }}
+          VERSION: ${{ steps.publish.outputs.version }}
+          PUBLISHED_COMMIT: ${{ steps.publish.outputs.commit }}
+        run: |
+          body=$(printf '{"repository":"%s","branch":"published","commit":"%s","version":%s,"source_commit":"%s"}' \
+            "$GITHUB_REPOSITORY" "$PUBLISHED_COMMIT" "$VERSION" "$GITHUB_SHA")
+          status=$(curl --silent --show-error --max-time 120 --retry 3 --retry-delay 5 \
+            --request POST --header 'Content-Type: application/json' --data "$body" \
+            --output "$RUNNER_TEMP/sync-response" --write-out '%{http_code}' \
+            "$CATALOG_SYNC_URL") || status="no answer"
+          head -c 2000 "$RUNNER_TEMP/sync-response" 2>/dev/null || true
+          echo
+          case "$status" in
+            2??) echo "The mirror answered HTTP $status" ;;
+            *) echo "::error::The mirror answered: $status"; exit 1 ;;
+          esac

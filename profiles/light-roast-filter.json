@@ -1,0 +1,118 @@
+{
+  "id": "b82b16e1-7c6d-4b2a-9a43-1a5f42a01005",
+  "name": "Light Roast Filter",
+  "author": "Meticulous",
+  "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
+  "previous_authors": [],
+  "temperature": 82,
+  "final_weight": 100,
+  "display": {
+    "image": "/api/v1/profile/image/9adc8a9bb90ae664e494f509af4ea1e3.png",
+    "accentColor": "#C4844E",
+    "shortDescription": "MetOx · Tea-like clarity · 82°C · 100g filter shot",
+    "description": "Vibrant, tea-like filter shot built on MetOx. Gentle puck saturation followed by a high-flow percolation ramp at 82°C to 100g."
+  },
+  "variables": [
+    {
+      "key": "pressure_Percolation Pressure Limit",
+      "name": "Percolation Pressure Limit",
+      "type": "pressure",
+      "value": 6
+    }
+  ],
+  "stages": [
+    {
+      "key": "power_1",
+      "name": "Initial Saturation",
+      "type": "power",
+      "limits": [],
+      "dynamics": {
+        "over": "time",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 1,
+          "relative": true,
+          "comparison": ">="
+        }
+      ]
+    },
+    {
+      "key": "flow_1",
+      "name": "Puck Saturation",
+      "type": "power",
+      "limits": [],
+      "dynamics": {
+        "over": "time",
+        "points": [
+          [
+            0,
+            19.9
+          ],
+          [
+            7.2,
+            61.8
+          ],
+          [
+            25,
+            100
+          ]
+        ],
+        "interpolation": "curve"
+      },
+      "exit_triggers": [
+        {
+          "type": "weight",
+          "value": 10,
+          "relative": false,
+          "comparison": ">="
+        }
+      ]
+    },
+    {
+      "key": "flow_2",
+      "name": "Percolation Ramp",
+      "type": "flow",
+      "limits": [
+        {
+          "type": "pressure",
+          "value": "$pressure_Percolation Pressure Limit"
+        }
+      ],
+      "dynamics": {
+        "over": "time",
+        "points": [
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "weight",
+          "value": 100,
+          "relative": false,
+          "comparison": ">="
+        }
+      ]
+    }
+  ]
+}
