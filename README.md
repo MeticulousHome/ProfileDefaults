@@ -112,6 +112,8 @@ The backend keeps a built-in Simple as last resort for that case.
   where a profile cannot remove it.
 - Simple is also compiled into the backend as the last resort. `profiles/simple.json` is the copy
   that can be corrected without an OS release; keep the two in step.
+- Keep a template named exactly `Simple` in the `default` bucket of every channel. The Dial's
+  integration tests build their test profile from it, by name.
 
 ## What CI checks
 
