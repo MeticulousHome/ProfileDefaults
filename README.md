@@ -28,13 +28,13 @@ File names are lowercase letters, digits and dashes.
 ```json
 {
   "schema": 1,
-  "channels": ["stable", "beta", "nightly", "temperature"],
+  "channels": ["stable", "beta", "nightly"],
   "allow_empty": [],
   "templates": [
     {
       "file": "profiles/simple.json",
       "bucket": "default",
-      "channels": ["stable", "beta", "nightly", "temperature"],
+      "channels": ["stable", "beta", "nightly"],
       "seed": false
     }
   ]
@@ -96,10 +96,6 @@ copy.
 Add the channel to the entry's `channels`. The usual path is `nightly`, then `beta`, then
 `stable`. Before `stable`, check whether the template needs a backend or firmware that not every
 machine has, and set `min_backend` or `min_firmware` if so.
-
-`temperature` is the channel of the builds with the new temperature control. It is a channel of
-its own: not a step on that path, and it does not follow `beta`. A template is on it only while
-its entry lists it.
 
 ### Retire a template
 
@@ -179,7 +175,7 @@ dist/v1/images/<md5>.png
   "version": 1797554313,
   "generated_at": "2026-12-18T00:38:33Z",
   "source_commit": "<40 hex>",
-  "channels": ["stable", "beta", "nightly", "temperature"],
+  "channels": ["stable", "beta", "nightly"],
   "images": [{"name": "<md5>.png", "md5": "<md5>", "bytes": 129926}]
 }
 ```

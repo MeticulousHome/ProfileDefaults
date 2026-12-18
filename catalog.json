@@ -3,8 +3,7 @@
   "channels": [
     "stable",
     "beta",
-    "nightly",
-    "temperature"
+    "nightly"
   ],
   "allow_empty": [],
   "templates": [
@@ -14,8 +13,7 @@
       "channels": [
         "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -23,9 +21,9 @@
       "file": "profiles/ristretto.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -33,9 +31,9 @@
       "file": "profiles/dark-roast.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -43,9 +41,9 @@
       "file": "profiles/medium-roast.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -53,9 +51,9 @@
       "file": "profiles/light-roast-espresso.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -63,9 +61,9 @@
       "file": "profiles/light-roast-filter.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -73,9 +71,9 @@
       "file": "profiles/classic-9-bar-spring.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -83,9 +81,9 @@
       "file": "profiles/commercial-twin-spring.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -93,9 +91,9 @@
       "file": "profiles/light-6-bar-spring.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -103,9 +101,9 @@
       "file": "profiles/neapolitan-cafe-lever.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -113,9 +111,9 @@
       "file": "profiles/swiss-direct-lever.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
@@ -123,9 +121,9 @@
       "file": "profiles/dual-stage-progressive.json",
       "bucket": "default",
       "channels": [
+        "stable",
         "beta",
-        "nightly",
-        "temperature"
+        "nightly"
       ],
       "seed": false
     },
