@@ -3,7 +3,8 @@
   "channels": [
     "stable",
     "beta",
-    "nightly"
+    "nightly",
+    "temperature"
   ],
   "allow_empty": [],
   "templates": [
@@ -13,7 +14,8 @@
       "channels": [
         "stable",
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -22,7 +24,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -31,7 +34,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -40,7 +44,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -49,7 +54,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -58,7 +64,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -67,7 +74,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -76,7 +84,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -85,7 +94,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -94,7 +104,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -103,7 +114,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
@@ -112,7 +124,8 @@
       "bucket": "default",
       "channels": [
         "beta",
-        "nightly"
+        "nightly",
+        "temperature"
       ],
       "seed": false
     },
