@@ -48,10 +48,16 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # The backend compares minimum versions number by number; anything else hides
 # the entry on every machine.
 VERSION_STRING = re.compile(r"[0-9]+(\.[0-9]+)*")
-# The backend ignores a whole manifest beyond these.
-MAX_MANIFEST_BYTES = 2 * 1024 * 1024
-MAX_MANIFEST_IMAGES = 256
-MAX_IMAGE_BYTES = 4 * 1024 * 1024
+# The mirror that copies the published tree into the bucket rejects anything
+# beyond these, and they are tighter than what the backend accepts (2 MiB per
+# manifest, 4 MiB per image, 256 images).
+MAX_JSON_BYTES = 1_500_000
+MAX_IMAGE_BYTES = 1_500_000
+MAX_IMAGES = 200
+# A Dial without the template picker creates every new profile from the first
+# template of `default`, and that has to stay Simple.
+SIMPLE_ID = "f5db85cc-ab0d-4c81-aee8-bcac7da77141"
+SIMPLE_NAME = "Simple"
 # A committer date further ahead than this is a wrong clock, and publishing it
 # would force every later version above it.
 MAX_CLOCK_SKEW_SECONDS = 300
@@ -348,7 +354,7 @@ def validate(catalog: Catalog, report: Report, schema: dict | None = None, base_
     if base_ref:
         _check_ids_unchanged(catalog, base_ref, report)
     if not report.errors:
-        _check_manifest_sizes(catalog, report)
+        _check_published_sizes(catalog, report)
 
 
 def _check_schema(template: Template, schema: dict, report: Report) -> None:
@@ -431,6 +437,16 @@ def _check_channel(channel: str, catalog: Catalog, report: Report) -> None:
     if templates and channel in catalog.allow_empty:
         report.error(CATALOG_FILE, f'"allow_empty" lists {channel!r}, which has templates: remove it')
 
+    simple = [t for t in templates if _is_simple(t)]
+    first = next((t for t in templates if t.bucket == "default"), None)
+    if simple and first not in simple:
+        report.error(
+            simple[0].file,
+            f'channel {channel!r}: Simple must be the first template of "default"'
+            + (f", and {first.file} comes before it" if first else ", and it is in another bucket")
+            + ". A Dial without the template picker creates every new profile from that first template.",
+        )
+
     by_id: dict[str, str] = {}
     by_name: dict[str, str] = {}
     for template in templates:
@@ -450,15 +466,20 @@ def _check_channel(channel: str, catalog: Catalog, report: Report) -> None:
             by_name.setdefault(key, template.file)
 
 
-def _check_manifest_sizes(catalog: Catalog, report: Report) -> None:
+def _is_simple(template: Template) -> bool:
+    profile = template.profile or {}
+    identifier = profile.get("id")
+    return profile.get("name") == SIMPLE_NAME or (isinstance(identifier, str) and identifier.lower() == SIMPLE_ID)
+
+
+def _check_published_sizes(catalog: Catalog, report: Report) -> None:
     files = build_tree(catalog, 0, "0" * 40)
-    for channel in catalog.channels:
-        data = files[f"{PUBLISHED_ROOT}/{channel}/manifest.json"]
-        if len(data) > MAX_MANIFEST_BYTES:
-            report.error(CATALOG_FILE, f"channel {channel!r}: the manifest is {len(data)} bytes, the limit is {MAX_MANIFEST_BYTES}")
-        images = len(parse_json(data)["images"])
-        if images > MAX_MANIFEST_IMAGES:
-            report.error(CATALOG_FILE, f"channel {channel!r}: {images} images, the limit is {MAX_MANIFEST_IMAGES}")
+    for relative, data in sorted(files.items()):
+        if relative.endswith(".json") and len(data) > MAX_JSON_BYTES:
+            report.error(CATALOG_FILE, f"published {relative} would be {len(data)} bytes, the limit is {MAX_JSON_BYTES}")
+    images = sum(1 for relative in files if relative.startswith(f"{PUBLISHED_ROOT}/images/"))
+    if images > MAX_IMAGES:
+        report.error(CATALOG_FILE, f"{images} images would be published, the limit is {MAX_IMAGES}")
 
 
 def _check_ids_unchanged(catalog: Catalog, base_ref: str, report: Report) -> None:

@@ -211,15 +211,53 @@ def test_minimum_versions_are_dotted_numbers(repo: Repo) -> None:
     assert 'profiles/two.json: "min_firmware" must be dotted numbers' in errors
 
 
-def test_size_limits_the_backend_enforces(repo: Repo) -> None:
-    (repo.root / "images" / "huge.png").write_bytes(tool.PNG_SIGNATURE + b"0" * tool.MAX_IMAGE_BYTES)
-    assert "images/huge.png: is 4194312 bytes, the limit is 4194304" in messages(repo.check().errors)
-    (repo.root / "images" / "huge.png").unlink()
+def test_size_limits_of_the_mirror(repo: Repo) -> None:
+    at_the_limit = tool.PNG_SIGNATURE + b"0" * (1_500_000 - len(tool.PNG_SIGNATURE))
+    (repo.root / "images" / "big.png").write_bytes(at_the_limit)
+    assert repo.check().errors == []
+    (repo.root / "images" / "big.png").write_bytes(at_the_limit + b"0")
+    assert "images/big.png: is 1500001 bytes, the limit is 1500000" in messages(repo.check().errors)
+    (repo.root / "images" / "big.png").unlink()
 
-    content = repo.read_profile("one")
-    content["display"]["description"] = "x" * tool.MAX_MANIFEST_BYTES
-    repo.write_profile("one", content)
-    assert "channel 'stable': the manifest is" in messages(repo.check().errors)
+    content = repo.read_profile("two")
+    content["display"]["description"] = "x" * 1_500_000
+    repo.write_profile("two", content)
+    errors = messages(repo.check().errors)
+    assert "published v1/beta/manifest.json would be" in errors and "the limit is 1500000" in errors
+    assert "v1/stable/manifest.json" not in errors
+
+
+def test_at_most_200_images_are_published(repo: Repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(tool, "MAX_IMAGES", 1)
+    assert repo.check().errors == []
+    second = tool.PNG_SIGNATURE + b"artwork two"
+    (repo.root / "images" / "two.png").write_bytes(second)
+    content = repo.read_profile("two")
+    content["display"]["image"] = f"/api/v1/profile/image/{hashlib.md5(second).hexdigest()}.png"
+    repo.write_profile("two", content)
+    assert "2 images would be published, the limit is 1" in messages(repo.check().errors)
+
+
+def test_simple_is_first_wherever_it_is_listed(repo: Repo) -> None:
+    repo.add("simple", profile("Simple", tool.SIMPLE_ID), ["beta", "nightly"])
+    errors = messages(repo.check().errors)
+    assert "profiles/simple.json: channel 'beta': Simple must be the first template of \"default\"" in errors
+    assert "profiles/one.json comes before it" in errors
+    assert "channel 'stable'" not in errors
+
+    repo.catalog["templates"].insert(0, repo.catalog["templates"].pop())
+    assert repo.check().errors == []
+    assert json.loads(repo.build()["v1/beta/manifest.json"])["default"][0]["profile"]["name"] == "Simple"
+
+    repo.entry("simple")["bucket"] = "community"
+    assert "Simple must be the first template" in messages(repo.check().errors)
+
+    repo.entry("simple")["bucket"] = "default"
+    renamed = repo.read_profile("simple")
+    renamed["name"] = "Simple, renamed"
+    repo.write_profile("simple", renamed)
+    repo.catalog["templates"].append(repo.catalog["templates"].pop(0))
+    assert "Simple must be the first template" in messages(repo.check().errors)
 
 
 def test_duplicate_json_keys_are_rejected(repo: Repo) -> None:

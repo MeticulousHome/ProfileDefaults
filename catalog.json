@@ -8,6 +8,19 @@
   "allow_empty": [],
   "templates": [
     {
+      "file": "profiles/simple.json",
+      "bucket": "default",
+      "channels": [
+        "stable",
+        "beta",
+        "nightly"
+      ],
+      "seed": false,
+      "waive": [
+        "short-description-length"
+      ]
+    },
+    {
       "file": "profiles/ristretto.json",
       "bucket": "default",
       "channels": [
@@ -51,19 +64,6 @@
         "nightly"
       ],
       "seed": false
-    },
-    {
-      "file": "profiles/simple.json",
-      "bucket": "default",
-      "channels": [
-        "stable",
-        "beta",
-        "nightly"
-      ],
-      "seed": false,
-      "waive": [
-        "short-description-length"
-      ]
     },
     {
       "file": "profiles/classic-9-bar-spring.json",

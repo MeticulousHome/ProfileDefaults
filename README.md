@@ -41,7 +41,8 @@ File names are lowercase letters, digits and dashes.
 }
 ```
 
-The order of `templates` is the order the user sees, within each bucket.
+The order of `templates` is the order the user sees, within each bucket. Simple stays first: see
+[Rules that never bend](#rules-that-never-bend).
 
 | Field | Meaning |
 | --- | --- |
@@ -71,7 +72,7 @@ Top level:
    `/api/v1/profile/image/<md5>.png`, where `<md5>` is the MD5 of the PNG file
    (`md5sum images/<name>.png`, or `Get-FileHash -Algorithm MD5` in PowerShell). The path is the
    one the machine serves the picture at; keep it exactly like that.
-3. Add an entry to `catalog.json` at the position it should appear. Start with
+3. Add an entry to `catalog.json` at the position it should appear, after Simple. Start with
    `"channels": ["nightly"]`.
 4. Run `python tools/catalog.py validate` and open a pull request.
 
@@ -112,8 +113,12 @@ The backend keeps a built-in Simple as last resort for that case.
   where a profile cannot remove it.
 - Simple is also compiled into the backend as the last resort. `profiles/simple.json` is the copy
   that can be corrected without an OS release; keep the two in step.
-- Keep a template named exactly `Simple` in the `default` bucket of every channel. The Dial's
-  integration tests build their test profile from it, by name.
+- Simple is the first template of `default` on every channel that has it. A Dial without the
+  template picker does not show the list: it creates every new profile from the first template
+  of `default`. With anything else first, those machines would start new profiles from that
+  template instead of Simple. CI fails when a channel lists Simple anywhere else.
+- Keep Simple on every channel, named exactly `Simple`. The Dial's integration tests build their
+  test profile from it, by name.
 
 ## What CI checks
 
@@ -126,13 +131,18 @@ Every pull request runs `python tools/catalog.py validate`, which fails on any o
   stage with a flow limit). The app drops such a limit, so the profile would not do what its file
   says.
 - A `display.image` that is not `/api/v1/profile/image/<md5>.png`, or whose MD5 matches no file in
-  `images/`. Artwork must be PNG, 4 MiB at most.
+  `images/`. Artwork must be PNG, 1,500,000 bytes at most.
 - Two templates on the same channel with the same `id` or the same `name` (ignoring case and
   spacing), across both buckets.
+- A channel that has Simple anywhere but first in `default`.
 - A template whose `id` differs from the same file on `main`.
 - A file in `profiles/` that the catalog does not list, an unknown key or channel in the catalog,
   `min_backend` or `min_firmware` that is not dotted numbers.
-- A channel with no templates that is not in `allow_empty`, or a manifest above 2 MiB.
+- A channel with no templates that is not in `allow_empty`.
+- A published JSON file above 1,500,000 bytes, or more than 200 images in the published tree.
+
+The size limits are the ones of the mirror that copies the published tree into the bucket, so a
+file that is too large fails on the pull request and not after the merge.
 
 Parked templates must pass the schema; the other rules are reported for them as warnings, so it
 is visible what a parked template still needs before it can go on a channel.
