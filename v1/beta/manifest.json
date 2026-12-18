@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "channel": "beta",
-  "version": 1797594894,
-  "generated_at": "2026-12-18T11:54:54Z",
-  "source_commit": "81ecee786bd510b02c9e98e721c20c4307d544fd",
+  "version": 1797608278,
+  "generated_at": "2026-12-18T15:37:58Z",
+  "source_commit": "6eb7abce8d4416aa1ca16567aa9480a94624da9d",
   "default": [
     {
       "profile": {
@@ -740,7 +740,7 @@
         "id": "a1e04b10-6c21-4d8a-9101-000000000001",
         "author": "Meticulous",
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temperature": 76,
+        "temperature": 86,
         "final_weight": 40,
         "display": {
           "accentColor": "#9C5A2B",
@@ -884,7 +884,7 @@
         "id": "a1e04b10-6c21-4d8a-9101-000000000002",
         "author": "Meticulous",
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temperature": 76,
+        "temperature": 86,
         "final_weight": 38,
         "display": {
           "accentColor": "#A45C32",
@@ -1028,7 +1028,7 @@
         "id": "a1e04b10-6c21-4d8a-9101-000000000003",
         "author": "Meticulous",
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temperature": 76,
+        "temperature": 86,
         "final_weight": 44,
         "display": {
           "accentColor": "#D49A4A",
@@ -1172,7 +1172,7 @@
         "id": "a1e04b10-6c21-4d8a-9101-000000000004",
         "author": "Meticulous",
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temperature": 76,
+        "temperature": 86,
         "final_weight": 34,
         "display": {
           "accentColor": "#5C3018",
@@ -1316,7 +1316,7 @@
         "id": "a1e04b10-6c21-4d8a-9101-000000000005",
         "author": "Meticulous",
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temperature": 76,
+        "temperature": 86,
         "final_weight": 36,
         "display": {
           "accentColor": "#B89B74",
@@ -1460,7 +1460,7 @@
         "id": "a1e04b10-6c21-4d8a-9101-000000000006",
         "author": "Meticulous",
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temperature": 76,
+        "temperature": 86,
         "final_weight": 42,
         "display": {
           "accentColor": "#F0380F",
