@@ -1,0 +1,92 @@
+{
+  "name": "Swiss Direct Lever",
+  "id": "a1e04b10-6c21-4d8a-9101-000000000005",
+  "author": "Meticulous",
+  "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
+  "temperature": 92.5,
+  "final_weight": 36,
+  "display": {
+    "accentColor": "#B89B74",
+    "shortDescription": "Direct lever · 5.5→7.8→2.5 bar rise & taper · silky, nuanced",
+    "description": "Emulates a manual direct-lever pull. Pressure builds smoothly from 5.5 to 7.8 bar over the first 4 mm of travel, then tapers gracefully to 2.5 bar.",
+    "image": "/api/v1/profile/image/6da2249106e57c7393c41fce149bce22.png"
+  },
+  "variables": [],
+  "stages": [
+    {
+      "name": "Pre-infusion",
+      "key": "preinfusion_1",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            2.0
+          ]
+        ],
+        "over": "time",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 6.5,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "name": "Spring Stroke",
+      "key": "spring_2",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            5.5
+          ],
+          [
+            4,
+            7.8
+          ],
+          [
+            14,
+            6.0
+          ],
+          [
+            26,
+            3.4
+          ],
+          [
+            36,
+            2.2
+          ]
+        ],
+        "over": "piston_position",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 65,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.5
+        }
+      ]
+    }
+  ],
+  "previous_authors": []
+}

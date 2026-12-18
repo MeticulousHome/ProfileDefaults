@@ -1,0 +1,88 @@
+{
+  "name": "Classic 9-Bar Spring",
+  "id": "a1e04b10-6c21-4d8a-9101-000000000001",
+  "author": "Meticulous",
+  "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
+  "temperature": 92.5,
+  "final_weight": 40,
+  "display": {
+    "accentColor": "#9C5A2B",
+    "shortDescription": "Spring lever · 8.8→3 bar taper · balanced, syrupy espresso",
+    "description": "Classic 58 mm spring lever curve. Gentle 2.5 bar pre-infusion into an 8.8 bar peak that tapers smoothly with piston travel for syrupy body and sweet balance.",
+    "image": "/api/v1/profile/image/005e0d4be75aa09efc1fdedc1e8558c7.png"
+  },
+  "variables": [],
+  "stages": [
+    {
+      "name": "Pre-infusion",
+      "key": "preinfusion_1",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            2.5
+          ]
+        ],
+        "over": "time",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 6.0,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "name": "Spring Stroke",
+      "key": "spring_2",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            8.8
+          ],
+          [
+            10,
+            6.8
+          ],
+          [
+            22,
+            4.6
+          ],
+          [
+            34,
+            3.0
+          ]
+        ],
+        "over": "piston_position",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 65,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.5
+        }
+      ]
+    }
+  ],
+  "previous_authors": []
+}

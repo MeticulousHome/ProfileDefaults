@@ -1,0 +1,115 @@
+{
+  "id": "b82b16e1-7c6d-4b2a-9a43-1a5f42a01001",
+  "name": "Ristretto",
+  "author": "Meticulous",
+  "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
+  "previous_authors": [],
+  "temperature": 86,
+  "final_weight": 27,
+  "display": {
+    "image": "/api/v1/profile/image/263c941f35af71109fbb89b4d6d6f3f0.png",
+    "accentColor": "#A85328",
+    "shortDescription": "Simple · 1.0 mL/s flow · 86°C · 1:1.5 ratio (27g)",
+    "description": "Syrupy, concentrated ristretto built on the Simple constant-flow profile. Targets 1.0 mL/s at 86°C for a 1:1.5 ratio (27g from an 18g dose)."
+  },
+  "variables": [
+    {
+      "key": "pressure_limit",
+      "name": "Pressure Limit",
+      "type": "pressure",
+      "value": 6
+    },
+    {
+      "key": "flow_Constant Flow",
+      "name": "Constant Flow",
+      "type": "flow",
+      "value": 1.0
+    },
+    {
+      "key": "flow_Fill Rate",
+      "name": "Fill Rate",
+      "type": "flow",
+      "value": 10
+    }
+  ],
+  "stages": [
+    {
+      "key": "flow_1",
+      "name": "Fill",
+      "type": "flow",
+      "limits": [
+        {
+          "type": "pressure",
+          "value": 9
+        }
+      ],
+      "dynamics": {
+        "over": "time",
+        "points": [
+          [
+            0,
+            "$flow_Fill Rate"
+          ],
+          [
+            3,
+            "$flow_Fill Rate"
+          ]
+        ],
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "pressure",
+          "value": 6.5,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
+          "type": "weight",
+          "value": 5,
+          "relative": false,
+          "comparison": ">="
+        },
+        {
+          "type": "time",
+          "value": 3,
+          "relative": true,
+          "comparison": ">="
+        }
+      ]
+    },
+    {
+      "key": "flow_2",
+      "name": "Constant Flow",
+      "type": "flow",
+      "limits": [
+        {
+          "type": "pressure",
+          "value": "$pressure_limit"
+        }
+      ],
+      "dynamics": {
+        "over": "time",
+        "points": [
+          [
+            0,
+            "$flow_Constant Flow"
+          ],
+          [
+            45,
+            "$flow_Constant Flow"
+          ]
+        ],
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 45,
+          "relative": true,
+          "comparison": ">="
+        }
+      ]
+    }
+  ]
+}

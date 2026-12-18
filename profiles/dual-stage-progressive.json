@@ -1,0 +1,88 @@
+{
+  "name": "Dual-Stage Progressive",
+  "id": "a1e04b10-6c21-4d8a-9101-000000000006",
+  "author": "Meticulous",
+  "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
+  "temperature": 93.0,
+  "final_weight": 42,
+  "display": {
+    "accentColor": "#F0380F",
+    "shortDescription": "Spring lever · 9→6→2.8 bar two-rate taper · sweet & clean",
+    "description": "Two-stage progressive spring curve. Holds higher pressure early for strong extraction, then relaxes into a softer low-pressure finish for a clean, sweet cup.",
+    "image": "/api/v1/profile/image/c82afc65fad92394db5f99a70597a954.png"
+  },
+  "variables": [],
+  "stages": [
+    {
+      "name": "Pre-infusion",
+      "key": "preinfusion_1",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            2.5
+          ]
+        ],
+        "over": "time",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 5.5,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "name": "Spring Stroke",
+      "key": "spring_2",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            9.5
+          ],
+          [
+            7,
+            6.2
+          ],
+          [
+            20,
+            5.4
+          ],
+          [
+            34,
+            4.4
+          ]
+        ],
+        "over": "piston_position",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 70,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.5
+        }
+      ]
+    }
+  ],
+  "previous_authors": []
+}

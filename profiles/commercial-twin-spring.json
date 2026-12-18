@@ -1,0 +1,88 @@
+{
+  "name": "Commercial Twin-Spring",
+  "id": "a1e04b10-6c21-4d8a-9101-000000000002",
+  "author": "Meticulous",
+  "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
+  "temperature": 92.0,
+  "final_weight": 38,
+  "display": {
+    "accentColor": "#A45C32",
+    "shortDescription": "Spring lever · 9.5→4.5 bar high-torque · rich, bold body",
+    "description": "High-force twin-spring curve. Starts with a firm 9.5 bar release and holds stronger pressure deeper through the stroke for dense, chocolatey espresso.",
+    "image": "/api/v1/profile/image/ac304ad2b36bb89f046fcdf7031dbd62.png"
+  },
+  "variables": [],
+  "stages": [
+    {
+      "name": "Pre-infusion",
+      "key": "preinfusion_1",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            3.2
+          ]
+        ],
+        "over": "time",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 9.0,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.0
+        }
+      ]
+    },
+    {
+      "name": "Spring Stroke",
+      "key": "spring_2",
+      "type": "pressure",
+      "dynamics": {
+        "points": [
+          [
+            0,
+            9.0
+          ],
+          [
+            11,
+            7.2
+          ],
+          [
+            23,
+            5.2
+          ],
+          [
+            35,
+            3.6
+          ]
+        ],
+        "over": "piston_position",
+        "interpolation": "linear"
+      },
+      "exit_triggers": [
+        {
+          "type": "time",
+          "value": 65,
+          "relative": true,
+          "comparison": ">="
+        }
+      ],
+      "limits": [
+        {
+          "type": "flow",
+          "value": 6.5
+        }
+      ]
+    }
+  ],
+  "previous_authors": []
+}
