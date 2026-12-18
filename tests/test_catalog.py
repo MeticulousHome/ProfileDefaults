@@ -200,6 +200,28 @@ def test_catalog_entries_are_checked(repo: Repo) -> None:
     assert "profiles/stray.json: is not listed in catalog.json" in errors
 
 
+def test_minimum_versions_are_dotted_numbers(repo: Repo) -> None:
+    repo.entry("one")["min_backend"] = "0.2"
+    repo.entry("one")["min_firmware"] = "1.4.2"
+    assert repo.check().errors == []
+    repo.entry("one")["min_backend"] = "v0.2"
+    repo.entry("two")["min_firmware"] = "1.4.2-beta"
+    errors = messages(repo.check().errors)
+    assert 'profiles/one.json: "min_backend" must be dotted numbers' in errors
+    assert 'profiles/two.json: "min_firmware" must be dotted numbers' in errors
+
+
+def test_size_limits_the_backend_enforces(repo: Repo) -> None:
+    (repo.root / "images" / "huge.png").write_bytes(tool.PNG_SIGNATURE + b"0" * tool.MAX_IMAGE_BYTES)
+    assert "images/huge.png: is 4194312 bytes, the limit is 4194304" in messages(repo.check().errors)
+    (repo.root / "images" / "huge.png").unlink()
+
+    content = repo.read_profile("one")
+    content["display"]["description"] = "x" * tool.MAX_MANIFEST_BYTES
+    repo.write_profile("one", content)
+    assert "channel 'stable': the manifest is" in messages(repo.check().errors)
+
+
 def test_duplicate_json_keys_are_rejected(repo: Repo) -> None:
     (repo.root / "profiles" / "parked.json").write_text('{"name": "A", "name": "B"}', encoding="utf-8")
     assert "duplicate key 'name'" in messages(repo.check().errors)

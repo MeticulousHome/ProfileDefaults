@@ -45,6 +45,13 @@ IMAGE_FILE_NAME = re.compile(r"[a-z0-9][a-z0-9-]*\.png")
 # The path the machine serves artwork at. Profiles keep it as is.
 IMAGE_REFERENCE = re.compile(r"/api/v1/profile/image/([0-9a-f]{32})\.png")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# The backend compares minimum versions number by number; anything else hides
+# the entry on every machine.
+VERSION_STRING = re.compile(r"[0-9]+(\.[0-9]+)*")
+# The backend ignores a whole manifest beyond these.
+MAX_MANIFEST_BYTES = 2 * 1024 * 1024
+MAX_MANIFEST_IMAGES = 256
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
 # A committer date further ahead than this is a wrong clock, and publishing it
 # would force every later version above it.
 MAX_CLOCK_SKEW_SECONDS = 300
@@ -242,8 +249,8 @@ def _load_entry(root: Path, entry: object, where: str, channels: list[str], repo
     minimums: dict[str, str | None] = {}
     for key in ("min_backend", "min_firmware"):
         value = entry.get(key)
-        if value is not None and (not isinstance(value, str) or not value.strip()):
-            report.error(where, f'"{key}" must be a version string or null')
+        if value is not None and (not isinstance(value, str) or not VERSION_STRING.fullmatch(value)):
+            report.error(where, f'"{key}" must be dotted numbers such as "1.4.2", or null')
             usable = False
             value = None
         minimums[key] = value
@@ -295,6 +302,9 @@ def _load_images(root: Path, report: Report) -> dict[str, Image]:
         if not data.startswith(PNG_SIGNATURE):
             report.error(relative, "is not a PNG file")
             continue
+        if len(data) > MAX_IMAGE_BYTES:
+            report.error(relative, f"is {len(data)} bytes, the limit is {MAX_IMAGE_BYTES}")
+            continue
         image = Image(relative, hashlib.md5(data).hexdigest(), data)
         if image.md5 in images:
             report.error(relative, f"has the same content as {images[image.md5].path}")
@@ -337,6 +347,8 @@ def validate(catalog: Catalog, report: Report, schema: dict | None = None, base_
 
     if base_ref:
         _check_ids_unchanged(catalog, base_ref, report)
+    if not report.errors:
+        _check_manifest_sizes(catalog, report)
 
 
 def _check_schema(template: Template, schema: dict, report: Report) -> None:
@@ -436,6 +448,17 @@ def _check_channel(channel: str, catalog: Catalog, report: Report) -> None:
             if key in by_name:
                 report.error(template.file, f"channel {channel!r}: same name as {by_name[key]} ({name!r})")
             by_name.setdefault(key, template.file)
+
+
+def _check_manifest_sizes(catalog: Catalog, report: Report) -> None:
+    files = build_tree(catalog, 0, "0" * 40)
+    for channel in catalog.channels:
+        data = files[f"{PUBLISHED_ROOT}/{channel}/manifest.json"]
+        if len(data) > MAX_MANIFEST_BYTES:
+            report.error(CATALOG_FILE, f"channel {channel!r}: the manifest is {len(data)} bytes, the limit is {MAX_MANIFEST_BYTES}")
+        images = len(parse_json(data)["images"])
+        if images > MAX_MANIFEST_IMAGES:
+            report.error(CATALOG_FILE, f"channel {channel!r}: {images} images, the limit is {MAX_MANIFEST_IMAGES}")
 
 
 def _check_ids_unchanged(catalog: Catalog, base_ref: str, report: Report) -> None:
