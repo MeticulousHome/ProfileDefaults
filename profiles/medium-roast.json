@@ -4,13 +4,13 @@
   "author": "Meticulous",
   "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
   "previous_authors": [],
-  "temperature": 90,
-  "final_weight": 41.4,
+  "temperature": 86,
+  "final_weight": 40,
   "display": {
     "image": "/api/v1/profile/image/8049ce595c736ada3258169561e5df5b.png",
     "accentColor": "#B86F40",
-    "shortDescription": "Simple · 2.5 mL/s flow · 90°C · 1:2.3 ratio (41.4g)",
-    "description": "Balanced, sweet medium roast built on the Simple constant-flow profile. Targets 2.5 mL/s at 90°C for a 1:2.3 ratio (41.4g from an 18g dose)."
+    "shortDescription": "Simple · 2.5 mL/s flow · 86°C · 1:2.2 ratio (40g)",
+    "description": "Balanced, sweet medium roast built on the Simple constant-flow profile. Targets 2.5 mL/s at 86°C for a 1:2.2 ratio (40g from an 18g dose)."
   },
   "variables": [
     {
