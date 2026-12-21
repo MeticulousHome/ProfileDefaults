@@ -184,6 +184,25 @@ def test_stage_cannot_carry_a_limit_of_its_own_type(repo: Repo) -> None:
     assert "is a pressure stage with a pressure limit" in messages(repo.check().errors)
 
 
+def test_piston_position_curve_must_start_positive_and_never_increase(repo: Repo) -> None:
+    content = repo.read_profile("one")
+    content["stages"][0]["dynamics"] = {
+        "over": "piston_position",
+        "interpolation": "linear",
+        "points": [[0, 2.5], [1.5, 8.8], [20, 4.0]],
+    }
+    repo.write_profile("one", content)
+    assert "piston_position curve must not increase with displacement" in messages(repo.check().errors)
+
+    content["stages"][0]["dynamics"]["points"] = [[0, 0], [10, 0]]
+    repo.write_profile("one", content)
+    assert "piston_position curve must start above 0" in messages(repo.check().errors)
+
+    content["stages"][0]["dynamics"]["points"] = [[0, 8.8], [5, 8.8], [20, 4.0]]
+    repo.write_profile("one", content)
+    assert repo.check().errors == []
+
+
 def test_image_must_match_an_artwork_file(repo: Repo) -> None:
     content = repo.read_profile("one")
     content["display"]["image"] = "/api/v1/profile/image/" + "0" * 32 + ".png"
