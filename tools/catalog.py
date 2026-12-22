@@ -35,6 +35,10 @@ PROFILE_SCHEMA_URL = (
     "https://raw.githubusercontent.com/MeticulousHome/espresso-profile-schema/main/schema.json"
 )
 SHORT_DESCRIPTION_MAX = 72
+# What the Dial adds to the profiles it holds to mark the last one loaded. A
+# template exported from a Dial can carry them; on a machine that never loaded a
+# profile, the Dial then shows "Last" on it.
+DIAL_MARKS = ("isLast", "temporary")
 WAIVABLE_RULES = ("short-description-length",)
 
 CATALOG_KEYS = {"schema", "channels", "allow_empty", "templates"}
@@ -409,6 +413,10 @@ def _check_publishable(template: Template, catalog: Catalog, report: Report) -> 
             "short-description-length",
             f"display.shortDescription is {len(short)} characters, the limit is {SHORT_DESCRIPTION_MAX}",
         )
+
+    for mark in DIAL_MARKS:
+        if mark in profile:
+            problem("dial-marks", f"carries {mark!r}, a mark of the Dial's own: remove it")
 
     stages = profile.get("stages")
     variables = _numeric_variables(profile)

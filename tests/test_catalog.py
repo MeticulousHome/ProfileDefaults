@@ -152,6 +152,14 @@ def test_short_description_is_required_in_a_channel(repo: Repo) -> None:
     assert "profiles/parked.json: parked, and not ready for a channel" in messages(report.warnings)
 
 
+def test_a_template_carries_no_mark_of_the_dial(repo: Repo) -> None:
+    content = repo.read_profile("one")
+    repo.write_profile("one", {**content, "isLast": True, "temporary": False})
+    errors = messages(repo.check().errors)
+    assert "profiles/one.json: carries 'isLast'" in errors
+    assert "profiles/one.json: carries 'temporary'" in errors
+
+
 def test_short_description_length_and_its_waiver(repo: Repo) -> None:
     content = repo.read_profile("one")
     content["display"]["shortDescription"] = "x" * 72
