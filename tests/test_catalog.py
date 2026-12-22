@@ -184,23 +184,23 @@ def test_stage_cannot_carry_a_limit_of_its_own_type(repo: Repo) -> None:
     assert "is a pressure stage with a pressure limit" in messages(repo.check().errors)
 
 
-def test_piston_position_curve_must_start_positive_and_never_increase(repo: Repo) -> None:
+def test_piston_position_stage_needs_its_minimum_at_every_point(repo: Repo) -> None:
     content = repo.read_profile("one")
-    content["stages"][0]["dynamics"] = {
-        "over": "piston_position",
-        "interpolation": "linear",
-        "points": [[0, 2.5], [1.5, 8.8], [20, 4.0]],
-    }
-    repo.write_profile("one", content)
-    assert "piston_position curve must not increase with displacement" in messages(repo.check().errors)
+    stage = content["stages"][0]
 
-    content["stages"][0]["dynamics"]["points"] = [[0, 0], [10, 0]]
-    repo.write_profile("one", content)
-    assert "piston_position curve must start above 0" in messages(repo.check().errors)
+    def errors(kind: str, points: list, over: str = "piston_position") -> str:
+        stage.update(type=kind, limits=[])
+        stage["dynamics"] = {"over": over, "interpolation": "linear", "points": points}
+        repo.write_profile("one", content)
+        return messages(repo.check().errors)
 
-    content["stages"][0]["dynamics"]["points"] = [[0, 8.8], [5, 8.8], [20, 4.0]]
-    repo.write_profile("one", content)
-    assert repo.check().errors == []
+    assert "asks for 0 bar at point 2; it needs at least 0.1 bar" in errors("pressure", [[0, 6], [10, 0], [20, 6]])
+    assert "asks for 0.09 ml/s at point 1; it needs at least 0.1 ml/s" in errors("flow", [[0, 0.09], [10, 2]])
+
+    # The curve may rise, power may hold or retract the piston, and time goes on by itself.
+    assert errors("pressure", [[0, 0.1], [1.5, 8.8], [20, 4.0]]) == ""
+    assert errors("power", [[0, 50], [10, 0], [20, -20]]) == ""
+    assert errors("pressure", [[0, 6], [10, 0]], over="time") == ""
 
 
 def test_image_must_match_an_artwork_file(repo: Repo) -> None:

@@ -35,6 +35,8 @@ PROFILE_SCHEMA_URL = (
     "https://raw.githubusercontent.com/MeticulousHome/espresso-profile-schema/main/schema.json"
 )
 SHORT_DESCRIPTION_MAX = 72
+# bar or ml/s; PISTON_POSITION_MINIMUM_SETPOINT in meticulous-backend
+PISTON_POSITION_MIN = 0.1
 WAIVABLE_RULES = ("short-description-length",)
 
 CATALOG_KEYS = {"schema", "channels", "allow_empty", "templates"}
@@ -472,37 +474,26 @@ def _check_piston_position_stage(
     variables: dict[str, float],
     problem,
 ) -> None:
-    """A displacement-driven (`over: "piston_position"`) curve must start above
-    zero and never increase with piston travel; an upward ramp over
-    displacement can deadlock the piston whenever actual pressure exceeds the
-    starting setpoint. Use a `time`-based stage beforehand for any ramp-up."""
+    """A pressure or flow stage over the piston position needs PISTON_POSITION_MIN
+    at every point: at 0 the piston stops, and the target, which follows its
+    position, stops with it. The machine refuses such a profile for the same
+    reason. The curve may rise or fall, and power stages have no minimum."""
+    unit = {"pressure": "bar", "flow": "ml/s"}.get(stage.get("type"))
     dynamics = stage.get("dynamics")
-    if not isinstance(dynamics, dict) or dynamics.get("over") != "piston_position":
+    if unit is None or not isinstance(dynamics, dict) or dynamics.get("over") != "piston_position":
         return
     points = dynamics.get("points")
-    if not isinstance(points, list) or not points:
-        return
-    prev_y: float | None = None
-    for idx, point in enumerate(points):
+    for number, point in enumerate(points if isinstance(points, list) else [], start=1):
         if not isinstance(point, list) or len(point) != 2:
             continue
-        y = _resolve_point_number(point[1], variables)
-        if y is None:
-            continue
-        if idx == 0 and y <= 0:
+        setpoint = _resolve_point_number(point[1], variables)
+        if setpoint is not None and setpoint < PISTON_POSITION_MIN - 1e-9:
             problem(
-                "piston-position-curve",
-                f"stage {position} ({stage.get('name')!r}) piston_position curve must start above 0 "
-                f"(point 0 has {y:g})",
+                "piston-position-minimum",
+                f"stage {position} ({stage.get('name')!r}) follows the piston position and asks for "
+                f"{setpoint:g} {unit} at point {number}; it needs at least {PISTON_POSITION_MIN} {unit} "
+                "at every point, or the piston can stop",
             )
-        if prev_y is not None and y > prev_y:
-            problem(
-                "piston-position-curve",
-                f"stage {position} ({stage.get('name')!r}) piston_position curve must not increase "
-                f"with displacement (point {idx} has {y:g} after {prev_y:g}); use a 'time' stage "
-                "beforehand for a ramp-up",
-            )
-        prev_y = y
 
 
 def _check_channel(channel: str, catalog: Catalog, report: Report) -> None:
