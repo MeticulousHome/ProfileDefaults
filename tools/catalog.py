@@ -411,6 +411,7 @@ def _check_publishable(template: Template, catalog: Catalog, report: Report) -> 
         )
 
     stages = profile.get("stages")
+    variables = _numeric_variables(profile)
     for position, stage in enumerate(stages if isinstance(stages, list) else []):
         if not isinstance(stage, dict):
             continue
@@ -422,6 +423,7 @@ def _check_publishable(template: Template, catalog: Catalog, report: Report) -> 
                     f"stage {position} ({stage.get('name')!r}) is a {stage.get('type')} stage with a "
                     f"{limit.get('type')} limit: a stage cannot limit what it controls",
                 )
+        _check_piston_position_stage(position, stage, variables, problem)
 
     reference = display.get("image")
     if reference in (None, ""):
@@ -441,6 +443,66 @@ def _check_publishable(template: Template, catalog: Catalog, report: Report) -> 
     for rule in sorted(template.waive):
         if rule == "short-description-length" and isinstance(short, str) and len(short) <= SHORT_DESCRIPTION_MAX:
             report.error(template.file, f'"waive" lists {rule!r}, which this template no longer breaks: remove it')
+
+
+def _numeric_variables(profile: dict) -> dict[str, float]:
+    resolved: dict[str, float] = {}
+    raw_vars = profile.get("variables")
+    for var in raw_vars if isinstance(raw_vars, list) else []:
+        if not isinstance(var, dict):
+            continue
+        key = var.get("key")
+        value = var.get("value")
+        if isinstance(key, str) and isinstance(value, (int, float)) and not isinstance(value, bool):
+            resolved[key] = float(value)
+    return resolved
+
+
+def _resolve_point_number(value: object, variables: dict[str, float]) -> float | None:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    if isinstance(value, str) and value.startswith("$"):
+        return variables.get(value[1:])
+    return None
+
+
+def _check_piston_position_stage(
+    position: int,
+    stage: dict,
+    variables: dict[str, float],
+    problem,
+) -> None:
+    """A displacement-driven (`over: "piston_position"`) curve must start above
+    zero and never increase with piston travel; an upward ramp over
+    displacement can deadlock the piston whenever actual pressure exceeds the
+    starting setpoint. Use a `time`-based stage beforehand for any ramp-up."""
+    dynamics = stage.get("dynamics")
+    if not isinstance(dynamics, dict) or dynamics.get("over") != "piston_position":
+        return
+    points = dynamics.get("points")
+    if not isinstance(points, list) or not points:
+        return
+    prev_y: float | None = None
+    for idx, point in enumerate(points):
+        if not isinstance(point, list) or len(point) != 2:
+            continue
+        y = _resolve_point_number(point[1], variables)
+        if y is None:
+            continue
+        if idx == 0 and y <= 0:
+            problem(
+                "piston-position-curve",
+                f"stage {position} ({stage.get('name')!r}) piston_position curve must start above 0 "
+                f"(point 0 has {y:g})",
+            )
+        if prev_y is not None and y > prev_y:
+            problem(
+                "piston-position-curve",
+                f"stage {position} ({stage.get('name')!r}) piston_position curve must not increase "
+                f"with displacement (point {idx} has {y:g} after {prev_y:g}); use a 'time' stage "
+                "beforehand for a ramp-up",
+            )
+        prev_y = y
 
 
 def _check_channel(channel: str, catalog: Catalog, report: Report) -> None:
