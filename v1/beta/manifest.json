@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "channel": "beta",
-  "version": 1797671201,
-  "generated_at": "2026-12-19T09:06:41Z",
-  "source_commit": "ce4ddea65a86d2fed76fc24034c1e0a9a1be864b",
+  "version": 1797938497,
+  "generated_at": "2026-12-22T11:21:37Z",
+  "source_commit": "716d2e06b0823f8e999532560b5ee37352868726",
   "default": [
     {
       "profile": {
@@ -834,22 +834,18 @@
               "points": [
                 [
                   0,
-                  2.5
-                ],
-                [
-                  1.5,
                   8.8
                 ],
                 [
-                  11.5,
+                  10,
                   6.8
                 ],
                 [
-                  23.5,
+                  22,
                   4.6
                 ],
                 [
-                  35.5,
+                  34,
                   3
                 ]
               ],
@@ -978,22 +974,18 @@
               "points": [
                 [
                   0,
-                  3.2
-                ],
-                [
-                  1.5,
                   9
                 ],
                 [
-                  12.5,
+                  11,
                   7.2
                 ],
                 [
-                  24.5,
+                  23,
                   5.2
                 ],
                 [
-                  36.5,
+                  35,
                   3.6
                 ]
               ],
@@ -1122,22 +1114,18 @@
               "points": [
                 [
                   0,
-                  2
-                ],
-                [
-                  1.5,
                   6
                 ],
                 [
-                  13.5,
+                  12,
                   5
                 ],
                 [
-                  27.5,
+                  26,
                   3.6
                 ],
                 [
-                  39.5,
+                  38,
                   2.5
                 ]
               ],
@@ -1266,22 +1254,18 @@
               "points": [
                 [
                   0,
-                  1.8
-                ],
-                [
-                  1.5,
                   9.8
                 ],
                 [
-                  9.5,
+                  8,
                   7.6
                 ],
                 [
-                  19.5,
+                  18,
                   4.8
                 ],
                 [
-                  31.5,
+                  30,
                   2.8
                 ]
               ],
@@ -1321,7 +1305,7 @@
         "display": {
           "accentColor": "#B89B74",
           "shortDescription": "Direct lever · 2→7.8→2.2 bar rise & taper · silky, nuanced",
-          "description": "Emulates a manual direct-lever pull. Pressure builds smoothly from 2 to 7.8 bar over the first 4 mm of travel, then tapers gracefully to 2.2 bar.",
+          "description": "Emulates a manual direct-lever pull. Pressure builds smoothly from 2 to 7.8 bar over 2 s, then tapers gracefully to 2.2 bar with piston travel.",
           "image": "/api/v1/profile/image/6da2249106e57c7393c41fce149bce22.png"
         },
         "variables": [],
@@ -1403,8 +1387,8 @@
             ]
           },
           {
-            "name": "Spring Stroke",
-            "key": "spring_3",
+            "name": "Ramp Up",
+            "key": "ramp_3",
             "type": "pressure",
             "dynamics": {
               "points": [
@@ -1413,19 +1397,48 @@
                   2
                 ],
                 [
-                  4,
+                  2,
+                  7.8
+                ]
+              ],
+              "over": "time",
+              "interpolation": "linear"
+            },
+            "exit_triggers": [
+              {
+                "type": "time",
+                "value": 2,
+                "relative": true,
+                "comparison": ">="
+              }
+            ],
+            "limits": [
+              {
+                "type": "flow",
+                "value": 9
+              }
+            ]
+          },
+          {
+            "name": "Spring Stroke",
+            "key": "spring_4",
+            "type": "pressure",
+            "dynamics": {
+              "points": [
+                [
+                  0,
                   7.8
                 ],
                 [
-                  14,
+                  10,
                   6
                 ],
                 [
-                  26,
+                  22,
                   3.4
                 ],
                 [
-                  36,
+                  32,
                   2.2
                 ]
               ],
@@ -1554,22 +1567,18 @@
               "points": [
                 [
                   0,
-                  2.5
-                ],
-                [
-                  1.5,
                   9.5
                 ],
                 [
-                  8.5,
+                  7,
                   6.2
                 ],
                 [
-                  21.5,
+                  20,
                   5.4
                 ],
                 [
-                  35.5,
+                  34,
                   4.4
                 ]
               ],
