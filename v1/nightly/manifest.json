@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "channel": "nightly",
-  "version": 1797985437,
-  "generated_at": "2026-12-23T00:23:57Z",
-  "source_commit": "c9fa732e02a71463dddcdaeeaa96023dca714de4",
+  "version": 1798059604,
+  "generated_at": "2026-12-23T21:00:04Z",
+  "source_commit": "066fbe430b703fed585d7ee1804ec2a50fdfbd9d",
   "default": [
     {
       "profile": {
@@ -1018,7 +1018,7 @@
         "id": "a1e04b10-6c21-4d8a-9101-000000000003",
         "author": "Meticulous",
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temperature": 86,
+        "temperature": 88,
         "final_weight": 44,
         "display": {
           "accentColor": "#D49A4A",
