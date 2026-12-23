@@ -1,16 +1,15 @@
 {
   "schema": 1,
   "channel": "nightly",
-  "version": 1797938497,
-  "generated_at": "2026-12-22T11:21:37Z",
-  "source_commit": "716d2e06b0823f8e999532560b5ee37352868726",
+  "version": 1797985437,
+  "generated_at": "2026-12-23T00:23:57Z",
+  "source_commit": "c9fa732e02a71463dddcdaeeaa96023dca714de4",
   "default": [
     {
       "profile": {
         "id": "f5db85cc-ab0d-4c81-aee8-bcac7da77141",
         "name": "Simple",
         "author": "Meticulous",
-        "isLast": true,
         "stages": [
           {
             "key": "flow_1",
@@ -98,7 +97,6 @@
           "image": "/api/v1/profile/image/59894b10354b95395b434b49399966f2.png"
         },
         "author_id": "50e75a28-2b94-400a-bc6b-f4b9e6f3709a",
-        "temporary": false,
         "variables": [
           {
             "key": "pressure_limit",
@@ -135,7 +133,7 @@
           }
         ]
       },
-      "seed": false,
+      "seed": true,
       "min_backend": null,
       "min_firmware": null
     },
@@ -255,7 +253,7 @@
           }
         ]
       },
-      "seed": false,
+      "seed": true,
       "min_backend": null,
       "min_firmware": null
     },
@@ -375,7 +373,7 @@
           }
         ]
       },
-      "seed": false,
+      "seed": true,
       "min_backend": null,
       "min_firmware": null
     },
@@ -495,7 +493,7 @@
           }
         ]
       },
-      "seed": false,
+      "seed": true,
       "min_backend": null,
       "min_firmware": null
     },
@@ -607,7 +605,7 @@
           }
         ]
       },
-      "seed": false,
+      "seed": true,
       "min_backend": null,
       "min_firmware": null
     },
@@ -730,7 +728,7 @@
           }
         ]
       },
-      "seed": false,
+      "seed": true,
       "min_backend": null,
       "min_firmware": null
     },
