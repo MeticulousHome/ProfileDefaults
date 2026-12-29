@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "channel": "beta",
-  "version": 1798367248,
-  "generated_at": "2026-12-27T10:27:28Z",
-  "source_commit": "7de1008b7a0be7a8de070983d7183fec382f88d4",
+  "version": 1798522896,
+  "generated_at": "2026-12-29T05:41:36Z",
+  "source_commit": "2e4676521d71005a2f2575cba43611aaca2a7e80",
   "default": [
     {
       "profile": {
