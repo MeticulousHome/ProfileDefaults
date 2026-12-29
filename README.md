@@ -49,7 +49,7 @@ The order of `templates` is the order the user sees, within each bucket. Simple 
 | `file` | The profile file. Every file in `profiles/` must be listed exactly once. |
 | `bucket` | `default` or `community`: the list of the `+` screen the template appears in. |
 | `channels` | The release channels that get the template. An empty list parks it: the file stays in the repository and is published nowhere. |
-| `seed` | `true` asks for the template to also be placed in the profile list of a new machine. Carried in the manifest for the machine to act on; `false` everywhere today. |
+| `seed` | `true` also places the template in the profile list of a new machine, in this order, the first one selected. See [Choose what a new machine starts with](#choose-what-a-new-machine-starts-with). |
 | `min_backend` | Optional. Lowest backend version that may show the template, as dotted numbers (`"0.2"`). Older machines skip the entry. Leave it out, or `null`, for no requirement. Anything else fails, an empty string included: the backend would hide the entry on every machine. |
 | `min_firmware` | Optional. Same, for the ESP32 firmware version (`"1.4.2"`). |
 | `waive` | Optional. Rules this entry is excused from. Only `short-description-length` can be waived. No template uses it today; do not use it for a new template. |
@@ -90,6 +90,19 @@ under a new name with the same `id`, list the copy on `nightly` only, and take `
 original entry. An `id` may appear in two files as long as they never share a channel. To promote
 the change, move the copy's content into the original file, restore its channels and delete the
 copy.
+
+### Choose what a new machine starts with
+
+Set `"seed": true` on the templates a new machine opens with. On its first start, a machine that
+has no profile and never loaded one saves them as the user's profiles, in catalog order. It
+happens once: a machine already in use never gets them, one the user deletes does not come back,
+and a factory reset starts over.
+
+- A new machine has not been online yet, so it seeds the snapshot of this catalog that its OS
+  image ships. A change here reaches new machines when meticulous-backend refreshes that snapshot
+  (`packaging/refresh_profile_catalog.py`) and an image is built with it.
+- Do not put `min_firmware` on a seeded template: the machine may not know its firmware yet when
+  it seeds, and then leaves the template out.
 
 ### Promote between channels
 
@@ -133,6 +146,8 @@ Every pull request runs `python tools/catalog.py validate`, which fails on any o
   else is ever published.
 - A template on a channel without `display.shortDescription`, or with one longer than 72
   characters.
+- A template on a channel with `isLast` or `temporary`, the marks the Dial puts on the last profile
+  loaded. A profile exported from a Dial can carry them.
 - A stage that carries a limit of its own type (a pressure stage with a pressure limit, a flow
   stage with a flow limit). The app drops such a limit, so the profile would not do what its file
   says.

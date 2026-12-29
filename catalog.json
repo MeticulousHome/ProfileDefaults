@@ -15,7 +15,7 @@
         "beta",
         "nightly"
       ],
-      "seed": false
+      "seed": true
     },
     {
       "file": "profiles/ristretto.json",
@@ -25,7 +25,7 @@
         "beta",
         "nightly"
       ],
-      "seed": false
+      "seed": true
     },
     {
       "file": "profiles/dark-roast.json",
@@ -35,7 +35,7 @@
         "beta",
         "nightly"
       ],
-      "seed": false
+      "seed": true
     },
     {
       "file": "profiles/medium-roast.json",
@@ -45,7 +45,7 @@
         "beta",
         "nightly"
       ],
-      "seed": false
+      "seed": true
     },
     {
       "file": "profiles/light-roast-espresso.json",
@@ -55,7 +55,7 @@
         "beta",
         "nightly"
       ],
-      "seed": false
+      "seed": true
     },
     {
       "file": "profiles/light-roast-filter.json",
@@ -65,7 +65,7 @@
         "beta",
         "nightly"
       ],
-      "seed": false
+      "seed": true
     },
     {
       "file": "profiles/classic-9-bar-spring.json",
